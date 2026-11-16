@@ -235,6 +235,12 @@ const PROJECT_SOURCES: ProjectSource[] = [
   { id: 150, title: "Chuncheon Office", category: "Public", image: "/works/hp-ph-03.jpg", year: "2026", groupKey: "hp-ph" },
   { id: 151, title: "KOLON", category: "Retail", image: "/works/kl-1.jpg", year: "2026", groupKey: "kl-dc" },
   { id: 152, title: "KOLON", category: "Retail", image: "/works/kl-2.jpg", year: "2026", groupKey: "kl-dc" },
+  { id: 153, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-01.jpg", year: "2026", groupKey: "mc-sg" },
+  { id: 154, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-02.jpg", year: "2026", groupKey: "mc-sg" },
+  { id: 155, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-03.jpg", year: "2026", groupKey: "mc-sg" },
+  { id: 156, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-04.jpg", year: "2026", groupKey: "mc-sg" },
+  { id: 157, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-05.jpg", year: "2026", groupKey: "mc-sg" },
+  { id: 158, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-06.jpg", year: "2026", groupKey: "mc-sg" },
 ];
 
 const SERVICES = [

@@ -930,6 +930,9 @@ const ProjectDetailModal = ({ project, onClose, onImageClick }: ProjectDetailMod
   if (!project) return null;
 
   const singleImage = project.images.length === 1;
+  const search = Object.values(PROJECT_SEARCH).find(
+    (item) => project.pageUrl === `/projects/${item.slug}/`
+  );
 
   return (
     <AnimatePresence>
@@ -969,6 +972,16 @@ const ProjectDetailModal = ({ project, onClose, onImageClick }: ProjectDetailMod
                 </div>
                 <div className="text-sm uppercase tracking-[0.22em] text-brand-dark/50">{project.year}</div>
               </div>
+              {search && (
+                <div className="mt-6 space-y-3">
+                  <p className="readable-copy text-sm leading-7 text-brand-dark/70">{search.searchExpl}</p>
+                  {search.displayTags && (
+                    <ul aria-label="프로젝트 태그" className="flex flex-wrap gap-x-3 gap-y-2 text-xs leading-6 text-brand-accent">
+                      {search.displayTags.map((tag) => <li key={tag}>#{tag}</li>)}
+                    </ul>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="p-6 md:p-10">

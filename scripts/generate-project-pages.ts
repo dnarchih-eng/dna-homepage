@@ -70,6 +70,7 @@ for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
     .project-fallback header a{text-decoration:none;font-size:14px}.project-fallback .brand{font-size:22px;font-weight:bold;letter-spacing:3px}
     .project-fallback main{max-width:1280px;margin:auto;padding:64px 24px}.project-fallback h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);font-weight:400;margin:0 0 16px}
     .project-fallback .meta{font-size:13px;letter-spacing:2px;color:#6b705f;margin-bottom:48px}.project-fallback .gallery{display:grid;gap:24px}
+    .project-fallback .description{font-size:14px;line-height:1.9;margin:0 0 12px}.project-fallback .tags{display:flex;flex-wrap:wrap;gap:8px 12px;list-style:none;padding:0;margin:0 0 32px;font-size:12px;color:#756956}
     .project-fallback figure{margin:0;background:#eee}.project-fallback img{display:block;width:100%;height:auto}.project-fallback footer{padding:32px 24px;text-align:center;color:#666;font-size:12px}
     @media(max-width:600px){.project-fallback main{padding:40px 16px}.project-fallback .gallery{gap:16px}.project-fallback header{padding:20px 16px}}
   </style>
@@ -80,6 +81,8 @@ for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
   <main>
     <h1>${escapeHtml(project.title)}</h1>
     <div class="meta">${escapeHtml(project.category)} · ${escapeHtml(project.year)}</div>
+    <p class="description">${escapeHtml(info.searchExpl)}</p>
+    ${info.displayTags?.length ? `<ul class="tags" aria-label="프로젝트 태그">${info.displayTags.map((tag) => `<li>#${escapeHtml(tag)}</li>`).join('')}</ul>` : ''}
     <div class="gallery">
       ${sources.map((item, index) => `<figure><a href="${escapeHtml(item.image)}" aria-label="${escapeHtml(info.explImage)} ${index + 1} 원본 보기"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(info.explImage)}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></a></figure>`).join('\n      ')}
     </div>

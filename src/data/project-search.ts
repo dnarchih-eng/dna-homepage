@@ -1,6 +1,7 @@
 export interface ProjectSearch {
   slug: string;
   searchTag: string[];
+  displayTags?: string[];
   searchTitle: string;
   searchExpl: string;
   explImage: string;
@@ -25,7 +26,8 @@ export const PROJECT_SEARCH: Record<string, ProjectSearch> = {
       "McDonald's Sejong DT", 'McDonalds Sejong DT',
     ],
     searchTitle: '맥도날드 세종DT | 디앤에이건축사사무소',
-    searchExpl: '안녕하세요. 디앤에이건축사사무소입니다.',
+    searchExpl: '디앤에이건축사사무소가 신축 설계를 담당한 맥도날드 세종DT 프로젝트입니다.',
+    displayTags: ['맥도날드', '세종DT', '맥도날드세종DT', '신축설계', '건축설계', '드라이브스루', '디앤에이건축사사무소'],
     explImage: '맥도날드 세종dt 사진',
   },
 };

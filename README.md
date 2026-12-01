@@ -18,3 +18,13 @@ View your app in AI Studio: https://ai.studio/apps/1b3942e6-0e4b-4ac7-be61-d4fa2
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+
+## Searchable project pages
+
+- Photo records are in `src/data/project-sources.ts`. Keep photos in the same project under one `groupKey`.
+- Add the group's search settings to `src/data/project-search.ts`: a stable unique `slug`, `searchTag`, `searchTitle`, `searchExpl`, and `explImage`.
+- Set the public production origin in `site.config.json` (`siteUrl`). `SITE_URL` can override it for a test build; do not use a preview URL for production.
+- `npm run build` generates static `/projects/<slug>/index.html` pages, `sitemap.xml`, and `robots.txt`. All project photos must exist or the build fails.
+- Use `npm run preview` after building to inspect the static project pages. The Vite development server does not generate these pages.
+- Project cards with search settings link to their static page. Other project cards retain the existing gallery modal.
+- Search tags are included in CreativeWork structured data. They do not guarantee search visibility or ranking. No hidden keyword text or `meta keywords` tags are generated.

@@ -1,3 +1,5 @@
+import { PROJECT_SOURCES } from './data/project-sources';
+import { PROJECT_SEARCH } from './data/project-search';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -22,14 +24,7 @@ import {
 } from 'lucide-react';
 
 // --- Types ---
-interface ProjectSource {
-  id: number;
-  title: string;
-  category: string;
-  image: string;
-  year: string;
-  groupKey?: string;
-}
+
 
 interface ProjectImage {
   id: string;
@@ -44,6 +39,7 @@ interface Project {
   year: string;
   coverImage: string;
   images: ProjectImage[];
+  pageUrl?: string;
 }
 
 interface TeamMember {
@@ -83,165 +79,7 @@ const getInitials = (name: string) =>
 const isPrincipalGroup = (title: string) => title === 'Principal Office';
 
 // --- Source Data ---
-const PROJECT_SOURCES: ProjectSource[] = [
-  { id: 1, title: "McDonald's", category: "F&B", image: "/works/mc-1.jpg", year: "2011" },
-  { id: 3, title: "Office of Education Support", category: "Public", image: "/works/pub-main.jpg", year: "2025", groupKey: "WONJU-EDU" },
-  { id: 4, title: "MUJI", category: "Retail", image: "/works/muji-1.jpg", year: "2025" },
-  { id: 5, title: "PaulBassett", category: "F&B", image: "/works/paulbassett-1.jpg", year: "2022" },
-  { id: 6, title: "Galhyeon-Office", category: "Office", image: "/works/office-1.jpg", year: "2006" },
-  { id: 7, title: "Gangseo-Office", category: "Office", image: "/works/office-2.jpg", year: "2007" },
-  { id: 8, title: "Guui-Officetel", category: "Office", image: "/works/officetel-1.jpg", year: "2011" },
-  { id: 9, title: "McDonald's", category: "F&B", image: "/works/mc-2.jpg", year: "2023" },
-  { id: 10, title: "Eastern Forest Service", category: "Public", image: "/works/pub-1.jpg", year: "2010" },
-  { id: 11, title: "Vavas Mall", category: "Retail", image: "/works/retail-1.jpg", year: "2024", groupKey: "vavas-mall" },
-  { id: 12, title: "Bio-Convergence Center", category: "Public", image: "/works/pub-2.jpg", year: "2021", groupKey: "bio-convergence-center" },
-  { id: 13, title: "BURGER KING", category: "F&B", image: "/works/burgerking-1.jpg", year: "2025" },
-  { id: 14, title: "Forest Education Center", category: "Public", image: "/works/pub-3.jpg", year: "2009" },
-  { id: 15, title: "Sisa Language School", category: "Office", image: "/works/office-3.jpg", year: "2007" },
-  { id: 16, title: "Yeongju-building", category: "Office", image: "/works/etc-1.jpg", year: "2016" },
-  { id: 17, title: "Yangpyeong-building", category: "Office", image: "/works/etc-2.jpg", year: "2014" },
-  { id: 18, title: "Officetel", category: "Office", image: "/works/officetel-2.jpg", year: "2020", groupKey: "Officetel(1)" },
-  { id: 19, title: "UNIQLO", category: "Retail", image: "/works/uq-2.jpg", year: "2015" },
-  { id: 20, title: "Induk University", category: "Etc", image: "/works/etc-4.jpg", year: "2011" },
-  { id: 21, title: "Housing Gallery", category: "Etc", image: "/works/etc-5.jpg", year: "2017" },
-  { id: 22, title: "World Taekwondo Federation", category: "Public", image: "/works/pub-4.jpg", year: "2025", groupKey: "world-taekwondo-federation" },
-  { id: 23, title: "World Taekwondo Federation", category: "Public", image: "/works/pub-5.jpg", year: "2025", groupKey: "world-taekwondo-federation" },
-  { id: 24, title: "Chuncheon Office", category: "Public", image: "/works/pub-6.jpg", year: "2020", groupKey: "chuncheon-office" },
-  { id: 25, title: "Hongcheon building", category: "Etc", image: "/works/etc-6.jpg", year: "2015" },
-  { id: 26, title: "Hwasun building", category: "Etc", image: "/works/etc-7.jpg", year: "2024" },
-  { id: 27, title: "Seocho-dong Complex", category: "Public", image: "/works/pub-7.jpg", year: "2022" },
-  { id: 28, title: "Office of Education Support", category: "Public", image: "/works/pub-8.mp4", year: "2025", groupKey: "WONJU-EDU" },
-  { id: 29, title: "Complex Parking Center", category: "Public", image: "/works/pub-9.jpg", year: "2026", groupKey: "songnea-parking" },
-  { id: 30, title: "Officetel", category: "Office", image: "/works/officetel-3.jpg", year: "2020", groupKey: "Officetel(1)" },
-  { id: 31, title: "Bio-Convergence Center", category: "Public", image: "/works/pub-10.jpg", year: "2021", groupKey: "bio-convergence-center" },
-  { id: 32, title: "Chuncheon Office", category: "Public", image: "/works/pub-11.jpg", year: "2020", groupKey: "chuncheon-office" },
-  { id: 33, title: "Vavas Mall", category: "Retail", image: "/works/retail-2.jpg", year: "2024", groupKey: "vavas-mall" },
-  { id: 34, title: "World Taekwondo Federation", category: "Public", image: "/works/pub_12.jpg", year: "2025", groupKey: "world-taekwondo-federation" },
-  { id: 39, title: "Cross Avenue", category: "Retail", image: "/works/retail-3.jpg", year: "2026", groupKey: "yonginCA" },
-  { id: 36, title: "Cross Avenue", category: "Retail", image: "/works/retail-4.jpg", year: "2026", groupKey: "yonginCA" },
-  { id: 37, title: "STARBUCKS", category: "F&B", image: "/works/sb-1.jpg", year: "2026" },
-  { id: 38, title: "UNIQLO", category: "Retail", image: "/works/uq-3.jpg", year: "2026" },
-  { id: 35, title: "TOPTEN", category: "Retail", image: "/works/tt-1.png", year: "2025", groupKey: "ttwj"  },
-  { id: 40, title: "MOM'S TOUCH", category: "F&B", image: "/works/mt-2.jpg", year: "2025", groupKey: "mt-jeju" },
-  { id: 41, title: "TOPTEN", category: "Retail", image: "/works/tt-2.jpg", year: "2025" },
-  { id: 42, title: "MOM'S TOUCH", category: "F&B", image: "/works/mt-1.jpg", year: "2025", groupKey: "mt-jeju" },
-  { id: 43, title: "McDonald's", category: "F&B", image: "/works/mc-4.jpg", year: "2025" },
-  { id: 44, title: "McDonald's", category: "F&B", image: "/works/mc-5.jpg", year: "2025", groupKey: "mc-tr" },
-  { id: 45, title: "STARBUCKS", category: "F&B", image: "/works/sb-2.jpg", year: "2025" },
-  { id: 46, title: "McDonald's", category: "F&B", image: "/works/mc-6.jpg", year: "2024" },
-  { id: 47, title: "BURGER KING", category: "F&B", image: "/works/burgerking-2.JPG", year: "2024" },
-  { id: 48, title: "STARBUCKS", category: "F&B", image: "/works/sb-3.jpg", year: "2024" },
-  { id: 49, title: "STARBUCKS", category: "F&B", image: "/works/sb-4.jpg", year: "2024" },
-  { id: 50, title: "UNIQLO", category: "Retail", image: "/works/uq-4.jpg", year: "2024" },
-  { id: 51, title: "McDonald's", category: "F&B", image: "/works/mc-7.jpg", year: "2023" },
-  { id: 52, title: "McDonald's", category: "F&B", image: "/works/mc-9.jpg", year: "2023" },
-  { id: 53, title: "MODERN HOUSE", category: "Retail", image: "/works/md-1.png", year: "2023" },
-  { id: 54, title: "STARBUCKS", category: "F&B", image: "/works/sb-5.jpg", year: "2023" },
-  { id: 55, title: "STARBUCKS", category: "F&B", image: "/works/sb-6.jpg", year: "2023" },
-  { id: 56, title: "UNIQLO", category: "Retail", image: "/works/uq-5.jpg", year: "2023" },
-  { id: 57, title: "A TWOSOME PLACE", category: "F&B", image: "/works/ts-1.jpg", year: "2023" },
-  { id: 58, title: "STARBUCKS", category: "F&B", image: "/works/sb-7.jpg", year: "2022" },
-  { id: 59, title: "STARBUCKS", category: "F&B", image: "/works/sb-8.jpg", year: "2022" },
-  { id: 60, title: "STARBUCKS", category: "F&B", image: "/works/sb-9.png", year: "2022" },
-  { id: 61, title: "STARBUCKS", category: "F&B", image: "/works/sb-10.jpg", year: "2022" },
-  { id: 62, title: "STARBUCKS", category: "F&B", image: "/works/sb-11.jpg", year: "2021", groupKey: "sb-mg" },
-  { id: 63, title: "STARBUCKS", category: "F&B", image: "/works/sb-12.jpg", year: "2021", groupKey: "sb-mg" },
-  { id: 64, title: "STARBUCKS", category: "F&B", image: "/works/sb-13.jpg", year: "2021", groupKey: "sb-mg" },
-  { id: 65, title: "SSANG YONG MOTOR", category: "Industrial", image: "/works/sy-01.jpg", year: "2005" },
-  { id: 66, title: "SSANG YONG MOTOR", category: "Industrial", image: "/works/sy-02.jpg", year: "2005" },
-  { id: 67, title: "SSANG YONG MOTOR", category: "Industrial", image: "/works/sy-03.jpg", year: "2005" },
-  { id: 68, title: "SSANG YONG MOTOR", category: "Industrial", image: "/works/sy-04.jpg", year: "2005" },
-  { id: 69, title: "iBEX", category: "Industrial", image: "/works/ib-01.png", year: "2009" },
-  { id: 70, title: "ILGA", category: "Industrial", image: "/works/il-01.jpg", year: "2012", groupKey: "ilga" },
-  { id: 71, title: "ILGA", category: "Industrial", image: "/works/il-02.jpg", year: "2012", groupKey: "ilga" },
-  { id: 72, title: "Pyeongchang-dong houses", category: "Housing", image: "/works/pch-01.jpg", year: "2023", groupKey: "pch" },
-  { id: 73, title: "Pyeongchang-dong houses", category: "Housing", image: "/works/pch-02.jpg", year: "2023", groupKey: "pch" },
-  { id: 74, title: "Pyeongchang-dong houses", category: "Housing", image: "/works/pch-03.jpg", year: "2023", groupKey: "pch" },
-  { id: 75, title: "Pyeongchang-dong houses", category: "Housing", image: "/works/pch-04.jpg", year: "2023", groupKey: "pch" },
-  { id: 76, title: "Gwangjang-dong housing", category: "Housing", image: "/works/gjh-01.jpg", year: "2007" },
-  { id: 77, title: "Hannam-dong housing", category: "Housing", image: "/works/hnh-01.png", year: "2007" },
-  { id: 78, title: "Hannam-dong housing", category: "Housing", image: "/works/hnh-02.jpg", year: "2008" },
-  { id: 79, title: "Seocho-dong housing", category: "Housing", image: "/works/sch-01.jpg", year: "2019" },
-  { id: 80, title: "Wondang-ri housing", category: "Housing", image: "/works/wdh-01.jpg", year: "2020" },
-  { id: 81, title: "Gami-dong housing", category: "Housing", image: "/works/gdh-01.JPG", year: "2023", groupKey: "gdh" },
-  { id: 82, title: "Gami-dong housing", category: "Housing", image: "/works/gdh-02.JPG", year: "2023", groupKey: "gdh" },
-  { id: 83, title: "Gami-dong housing", category: "Housing", image: "/works/gdh-03.JPG", year: "2023", groupKey: "gdh" },
-  { id: 84, title: "OceanFood", category: "Industrial", image: "/works/of-01.jpg", year: "2021", groupKey: "oceanfood" },
-  { id: 85, title: "OceanFood", category: "Industrial", image: "/works/of-02.jpg", year: "2021", groupKey: "oceanfood" },
-  { id: 86, title: "OceanFood", category: "Industrial", image: "/works/of-03.jpg", year: "2021", groupKey: "oceanfood" },
-  { id: 87, title: "OceanFood", category: "Industrial", image: "/works/of-04.jpg", year: "2021", groupKey: "oceanfood" },
-  { id: 88, title: "OceanFood", category: "Industrial", image: "/works/of-05.jpg", year: "2021", groupKey: "oceanfood" },
-  { id: 89, title: "DI DONGIL AL", category: "Industrial", image: "/works/dd-a-01.jpg", year: "2026", groupKey: "didongilal" },
-  { id: 90, title: "DI DONGIL AL", category: "Industrial", image: "/works/dd-a-02.mp4", year: "2026", groupKey: "didongilal" },
-  { id: 91, title: "Complex Parking Center", category: "Public", image: "/works/pub-9.mp4", year: "2026", groupKey: "songnea-parking" },
-  { id: 92, title: "Kogi-dong Office", category: "Office", image: "/works/office-6.jpeg", year: "2010", groupKey: "ko-of" },
-  { id: 93, title: "Kogi-dong Office", category: "Office", image: "/works/office-5.jpeg", year: "2010", groupKey: "ko-of" },
-  { id: 94, title: "Suji Office", category: "Office", image: "/works/office-8.jpeg", year: "2018", groupKey: "su-of" },
-  { id: 95, title: "Suji Office", category: "Office", image: "/works/office-7.jpeg", year: "2018", groupKey: "su-of" },
-  { id: 96, title: "McDonald's", category: "F&B", image: "/works/mc-10.jpeg", year: "2022" },
-  { id: 97, title: "Tower603", category: "Office", image: "/works/office-9.jpg", year: "2022"},
-  { id: 98, title: "OLIVE YOUNG", category: "Retail", image: "/works/oy-01.jpg", year: "2023" },
-  { id: 99, title: "TOPTEN", category: "Retail", image: "/works/tt-3.jpg", year: "2025", groupKey: "ttwj" },
-  { id: 100, title: "Cross Avenue", category: "Retail", image: "/works/hjd-1.jpg", year: "2019", groupKey: "hyoja-ca" },
-  { id: 101, title: "Cross Avenue", category: "Retail", image: "/works/hjd-2.jpg", year: "2019", groupKey: "hyoja-ca" },
-  { id: 102, title: "Cross Avenue", category: "Retail", image: "/works/hjd-3.jpg", year: "2019", groupKey: "hyoja-ca" },
-  { id: 103, title: "Cross Avenue", category: "Retail", image: "/works/hjd-4.jpg", year: "2019", groupKey: "hyoja-ca" },
-  { id: 104, title: "Cross Avenue", category: "Retail", image: "/works/hjd-5.jpg", year: "2019", groupKey: "hyoja-ca" },
-  { id: 105, title: "STARBUCKS", category: "F&B", image: "/works/sta-Gwangsa-dong.jpg", year: "2018" },
-  { id: 106, title: "STARBUCKS", category: "F&B", image: "/works/sta-mangpo-1.jpg", year: "2018", groupKey: "starbucks-mangpo" },
-  { id: 107, title: "STARBUCKS", category: "F&B", image: "/works/sta-mangpo-2.jpg", year: "2018", groupKey: "starbucks-mangpo" },
-  { id: 108, title: "STARBUCKS", category: "F&B", image: "/works/sta-mangpo-3.jpg", year: "2018", groupKey: "starbucks-mangpo" },
-  { id: 109, title: "STARBUCKS", category: "F&B", image: "/works/sta-mangpo-4.jpg", year: "2018", groupKey: "starbucks-mangpo" },
-  { id: 110, title: "STARBUCKS", category: "F&B", image: "/works/sta-Ganghwa.jpg", year: "2019" },
-  { id: 111, title: "STARBUCKS", category: "F&B", image: "/works/sta-Seojeong-dong.jpg", year: "2019" },
-  { id: 112, title: "McDonald's", category: "F&B", image: "/works/MC-Cheonan Dujeong.jpg", year: "2020" },
-  { id: 113, title: "McDonald's", category: "F&B", image: "/works/MC-Songjeong DT.jpg", year: "2020" },
-  { id: 114, title: "UNIQLO", category: "Retail", image: "/works/UQ-mangpo-1.jpg", year: "2020", groupKey: "UQ-mangpo" },
-  { id: 115, title: "UNIQLO", category: "Retail", image: "/works/UQ-mangpo-2.jpg", year: "2020", groupKey: "UQ-mangpo" },
-  { id: 116, title: "UNIQLO", category: "Retail", image: "/works/UQ-mangpo-3.jpg", year: "2020", groupKey: "UQ-mangpo" },
-  { id: 117, title: "TOPTEN", category: "Retail", image: "/works/TOP-mangpo-1.jpg", year: "2020", groupKey: "TOP-mangpo" },
-  { id: 118, title: "TOPTEN", category: "Retail", image: "/works/TOP-mangpo-2.jpg", year: "2020", groupKey: "TOP-mangpo" },
-  { id: 119, title: "TOPTEN", category: "Retail", image: "/works/TOP-mangpo-3.jpg", year: "2020", groupKey: "TOP-mangpo" },
-  { id: 120, title: "STARBUCKS", category: "F&B", image: "/works/sta - Sinwol DT.jpg", year: "2020" },
-  { id: 121, title: "STARBUCKS", category: "F&B", image: "/works/sta - Pyeongtaek Univer DT.jpg", year: "2020" },
-  { id: 122, title: "STARBUCKS", category: "F&B", image: "/works/sta-DonghaeDT.jpg", year: "2022" },
-  { id: 123, title: "UNIQLO", category: "Retail", image: "/works/UQ-Shinmae-1.jpg", year: "2013", groupKey: "UQ-Shinmae" },
-  { id: 124, title: "UNIQLO", category: "Retail", image: "/works/UQ-Shinmae-2.jpg", year: "2013", groupKey: "UQ-Shinmae" },
-  { id: 125, title: "UNIQLO", category: "Retail", image: "/works/UQ-Shinmae-3.jpg", year: "2013", groupKey: "UQ-Shinmae" },
-  { id: 126, title: "UNIQLO", category: "Retail", image: "/works/UQ-Shinmae-4.jpg", year: "2013", groupKey: "UQ-Shinmae" },
-  { id: 127, title: "UNIQLO", category: "Retail", image: "/works/UQ-Shinmae-5.jpg", year: "2013", groupKey: "UQ-Shinmae" },
-  { id: 128, title: "GH-Beomgye", category: "Housing", image: "/works/ghb-1.jpg", year: "2021" },
-  { id: 129, title: "GH-Jihaeng", category: "Housing", image: "/works/ghj-1.jpg", year: "2023" },
-  { id: 130, title: "GH-Geumto", category: "Housing", image: "/works/ghg-1.jpg", year: "2022" },
-  { id: 131, title: "GH-Yangju", category: "Housing", image: "/works/ghy-1.jpg", year: "2021" },
-  { id: 132, title: "UNIQLO-JJ", category: "Retail", image: "/works/uq-jj-1.jpg", year: "2026", groupKey: "uq-jj" },
-  { id: 133, title: "UNIQLO-JJ", category: "Retail", image: "/works/uq-jj-2.jpg", year: "2026", groupKey: "uq-jj" },
-  { id: 134, title: "UNIQLO-JJ", category: "Retail", image: "/works/uq-jj-3.jpg", year: "2026", groupKey: "uq-jj" },
-  { id: 135, title: "UNIQLO-PH", category: "Retail", image: "/works/uq-ph-1.jpg", year: "2015", groupKey: "uq-ph" },
-  { id: 136, title: "UNIQLO-PH", category: "Retail", image: "/works/uq-ph-2.jpg", year: "2015", groupKey: "uq-ph" },
-  { id: 137, title: "HYUNDAI-JG", category: "Office", image: "/works/hd-jg.jpg", year: "2023"},
-  { id: 138, title: "TOPTEN-SC", category: "Retail", image: "/works/tt-sc-1.jpg", year: "2026", groupKey: "tt-sc" },
-  { id: 139, title: "TOPTEN-SC", category: "Retail", image: "/works/tt-sc-2.jpg", year: "2026", groupKey: "tt-sc" },
-  { id: 140, title: "TOPTEN-SC", category: "Retail", image: "/works/tt-sc-3.jpg", year: "2026", groupKey: "tt-sc" },
-  { id: 141, title: "McDonald's-DG", category: "F&B", image: "/works/mc-dg-01.jpg", year: "2026", groupKey: "mc-dg" },
-  { id: 142, title: "McDonald's-DG", category: "F&B", image: "/works/mc-dg-02.jpg", year: "2026", groupKey: "mc-dg" },
-  { id: 143, title: "McDonald's-DG", category: "F&B", image: "/works/mc-dg-03.jpg", year: "2026", groupKey: "mc-dg" },
-  { id: 144, title: "LOTTERIA-SH", category: "F&B", image: "/works/lt-sh-01.jpg", year: "2026", groupKey: "lt-sh" },
-  { id: 145, title: "LOTTERIA-SH", category: "F&B", image: "/works/lt-sh-02.jpg", year: "2026", groupKey: "lt-sh" },
-  { id: 146, title: "LOTTERIA-SH", category: "F&B", image: "/works/lt-sh-03.jpg", year: "2026", groupKey: "lt-sh" },
-  { id: 147, title: "LOTTERIA-SH", category: "F&B", image: "/works/lt-sh-04.jpg", year: "2026", groupKey: "lt-sh" },
-  { id: 148, title: "Chuncheon Office", category: "Public", image: "/works/hp-ph-01.jpg", year: "2026", groupKey: "hp-ph" },
-  { id: 149, title: "Chuncheon Office", category: "Public", image: "/works/hp-ph-02.jpg", year: "2026", groupKey: "hp-ph" },
-  { id: 150, title: "Chuncheon Office", category: "Public", image: "/works/hp-ph-03.jpg", year: "2026", groupKey: "hp-ph" },
-  { id: 151, title: "KOLON", category: "Retail", image: "/works/kl-1.jpg", year: "2026", groupKey: "kl-dc" },
-  { id: 152, title: "KOLON", category: "Retail", image: "/works/kl-2.jpg", year: "2026", groupKey: "kl-dc" },
-  { id: 153, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-01.jpg", year: "2026", groupKey: "mc-sg" },
-  { id: 154, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-02.jpg", year: "2026", groupKey: "mc-sg" },
-  { id: 155, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-03.jpg", year: "2026", groupKey: "mc-sg" },
-  { id: 156, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-04.jpg", year: "2026", groupKey: "mc-sg" },
-  { id: 157, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-05.jpg", year: "2026", groupKey: "mc-sg" },
-  { id: 158, title: "McDonald's-SG", category: "F&B", image: "/works/mc-sg-06.jpg", year: "2026", groupKey: "mc-sg" },
-];
+
 
 const SERVICES = [
   {
@@ -409,13 +247,14 @@ const PROJECTS: Project[] = (() => {
 
   for (const item of PROJECT_SOURCES) {
     const key = item.groupKey ?? `project-${item.id}`;
+    const search = PROJECT_SEARCH[key];
     const existing = grouped.get(key);
 
     if (existing) {
       existing.images.push({
         id: `${item.id}`,
         src: item.image,
-        alt: `${item.title} image ${existing.images.length + 1}`,
+        alt: search?.explImage ?? `${item.title} image ${existing.images.length + 1}`,
       });
 
       if (Number(item.year) > Number(existing.year)) {
@@ -433,11 +272,12 @@ const PROJECTS: Project[] = (() => {
       category: item.category,
       year: item.year,
       coverImage: item.image,
+      pageUrl: search ? `/projects/${search.slug}/` : undefined,
       images: [
         {
           id: `${item.id}`,
           src: item.image,
-          alt: `${item.title} image 1`,
+          alt: search?.explImage ?? `${item.title} image 1`,
         },
       ],
     });
@@ -1433,20 +1273,24 @@ const ProjectsGrid = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
             {filteredProjects.map((project, idx) => (
-              <motion.button
+              <motion.a
                 key={project.id}
-                type="button"
+                href={project.pageUrl ?? '#projects'}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, delay: Math.min(idx * 0.025, 0.3) }}
                 viewport={{ once: true }}
-                onClick={() => setSelectedProjectId(project.id)}
+                onClick={(event) => {
+                  if (project.pageUrl) return;
+                  event.preventDefault();
+                  setSelectedProjectId(project.id);
+                }}
                 className="group cursor-pointer text-left"
               >
                 <div className="relative aspect-[4/5] overflow-hidden mb-6">
                   <ProjectMedia
                     src={project.coverImage}
-                    alt={project.title}
+                    alt={project.images[0]?.alt ?? project.title}
                     loading={idx < 3 ? 'eager' : 'lazy'}
                     fetchPriority={idx < 3 ? 'high' : 'auto'}
                     sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
@@ -1465,7 +1309,7 @@ const ProjectsGrid = () => {
                   </div>
                   <ArrowRight className="w-5 h-5 opacity-0 group-hover:opacity-100 -translate-x-4 group-hover:translate-x-0 transition-all" />
                 </div>
-              </motion.button>
+              </motion.a>
             ))}
           </div>
 

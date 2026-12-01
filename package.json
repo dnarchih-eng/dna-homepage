@@ -7,7 +7,7 @@
     "dev": "vite --port=3000 --host=0.0.0.0",
     "generate:thumbnails": "node scripts/generate-work-thumbs.mjs",
     "prebuild": "npm run generate:thumbnails",
-    "build": "vite build",
+    "build": "vite build && tsx scripts/generate-project-pages.ts",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit"

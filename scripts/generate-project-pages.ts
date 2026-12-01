@@ -1,0 +1,97 @@
+import { mkdir, readFile, writeFile, access } from 'node:fs/promises';
+import path from 'node:path';
+import { PROJECT_SOURCES } from '../src/data/project-sources';
+import { PROJECT_SEARCH } from '../src/data/project-search';
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+}[char]!));
+
+const config = JSON.parse(await readFile('site.config.json', 'utf8'));
+const siteUrl = process.env.SITE_URL || config.siteUrl;
+if (!siteUrl) throw new Error('Set siteUrl in site.config.json to the public production origin before deploying.');
+const site = new URL(siteUrl);
+if (site.protocol !== 'https:' || site.pathname !== '/' || site.search || site.hash) {
+  throw new Error('SITE_URL must be an HTTPS origin without a path, query or fragment.');
+}
+const origin = site.origin;
+const dist = path.resolve('dist');
+const urls = [origin + '/'];
+const links: string[] = [];
+const slugs = new Set<string>();
+
+for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(info.slug) || slugs.has(info.slug)) {
+    throw new Error(`Invalid or duplicate project slug: ${info.slug}`);
+  }
+  slugs.add(info.slug);
+  const sources = PROJECT_SOURCES.filter((item) => (item.groupKey ?? `project-${item.id}`) === key);
+  if (!sources.length) throw new Error(`No images found for search group: ${key}`);
+  for (const item of sources) await access(path.join(dist, item.image));
+  const project = sources[0];
+  const urlPath = `/projects/${info.slug}/`;
+  const url = origin + urlPath;
+  urls.push(url);
+  links.push(`<a href="${urlPath}">${escapeHtml(info.searchTitle)}</a>`);
+  const structuredData = {
+    '@context': 'https://schema.org', '@type': 'CreativeWork',
+    name: info.searchTitle, description: info.searchExpl, url,
+    keywords: [...new Set(info.searchTag)],
+    creator: { '@type': 'Organization', name: '디앤에이건축사사무소', url: origin + '/' },
+    image: sources.map((item) => ({
+      '@type': 'ImageObject', contentUrl: origin + item.image, caption: info.explImage,
+    })),
+  };
+  const html = `<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${escapeHtml(info.searchTitle)}</title>
+  <meta name="description" content="${escapeHtml(info.searchExpl)}">
+  <link rel="canonical" href="${escapeHtml(url)}">
+  <link rel="icon" href="/favicon.ico">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="${escapeHtml(info.searchTitle)}">
+  <meta property="og:description" content="${escapeHtml(info.searchExpl)}">
+  <meta property="og:url" content="${escapeHtml(url)}">
+  <meta property="og:image" content="${escapeHtml(origin + project.image)}">
+  <meta property="og:image:alt" content="${escapeHtml(info.explImage)}">
+  <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f7f7f4;color:#242822;font-family:Arial,'Malgun Gothic',sans-serif}
+    a{color:inherit}a:focus-visible{outline:2px solid #776649;outline-offset:6px}
+    header{padding:24px clamp(20px,5vw,80px);border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    header a{text-decoration:none;font-size:14px}.brand{font-size:22px;font-weight:bold;letter-spacing:3px}
+    main{max-width:1280px;margin:auto;padding:64px 24px}h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);font-weight:400;margin:0 0 16px}
+    .meta{font-size:13px;letter-spacing:2px;color:#6b705f;margin-bottom:48px}.gallery{display:grid;gap:24px}
+    figure{margin:0;background:#eee}img{display:block;width:100%;height:auto}footer{padding:32px 24px;text-align:center;color:#666;font-size:12px}
+    @media(max-width:600px){main{padding:40px 16px}.gallery{gap:16px}header{padding:20px 16px}}
+  </style>
+</head>
+<body>
+  <header><a class="brand" href="/" aria-label="디앤에이건축사사무소 홈">D&amp;A</a><a href="/#projects">프로젝트 목록</a></header>
+  <main>
+    <h1>${escapeHtml(project.title)}</h1>
+    <div class="meta">${escapeHtml(project.category)} · ${escapeHtml(project.year)}</div>
+    <div class="gallery">
+      ${sources.map((item, index) => `<figure><a href="${escapeHtml(item.image)}" aria-label="${escapeHtml(info.explImage)} ${index + 1} 원본 보기"><img src="${escapeHtml(item.image)}" alt="${escapeHtml(info.explImage)}" ${index ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></a></figure>`).join('\n      ')}
+    </div>
+  </main>
+  <footer>© ${escapeHtml(project.year)} D&amp;A Architects &amp; Engineers.</footer>
+</body>
+</html>`;
+  const dir = path.join(dist, 'projects', info.slug);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'index.html'), html);
+}
+
+let home = await readFile(path.join(dist, 'index.html'), 'utf8');
+home = home.replace('<html lang="en">', '<html lang="ko">');
+home = home.replace('</head>', `  <link rel="canonical" href="${escapeHtml(origin + '/')}">\n</head>`);
+home = home.replace('<div id="root"></div>', `<div id="root"><nav aria-label="프로젝트">${links.join('\n')}</nav></div>`);
+await writeFile(path.join(dist, 'index.html'), home);
+await writeFile(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url) => `  <url><loc>${escapeHtml(url)}</loc></url>`).join('\n')}\n</urlset>\n`);
+await writeFile(path.join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+console.log(`Generated ${links.length} project pages, sitemap.xml and robots.txt for ${origin}.`);

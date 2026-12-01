@@ -80,6 +80,7 @@ for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
   <header><a class="brand" href="/" aria-label="디앤에이건축사사무소 홈">D&amp;A</a><a href="/#projects">프로젝트 목록</a></header>
   <main>
     <h1>${escapeHtml(project.title)}</h1>
+    ${info.displayTitle ? `<p class="description">${escapeHtml(info.displayTitle)}</p>` : ''}
     <div class="meta">${escapeHtml(project.category)} · ${escapeHtml(project.year)}</div>
     <p class="description">${escapeHtml(info.searchExpl)}</p>
     ${info.displayTags?.length ? `<ul class="tags" aria-label="프로젝트 태그">${info.displayTags.map((tag) => `<li>#${escapeHtml(tag)}</li>`).join('')}</ul>` : ''}

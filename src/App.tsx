@@ -969,6 +969,9 @@ const ProjectDetailModal = ({ project, onClose, onImageClick }: ProjectDetailMod
                     {project.category}
                   </span>
                   <h3 className="text-3xl md:text-5xl font-serif leading-tight">{project.title}</h3>
+                  {search?.displayTitle && (
+                    <p className="mt-3 text-base font-medium text-brand-dark/70">{search.displayTitle}</p>
+                  )}
                 </div>
                 <div className="text-sm uppercase tracking-[0.22em] text-brand-dark/50">{project.year}</div>
               </div>

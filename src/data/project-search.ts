@@ -11,6 +11,28 @@ export interface ProjectSearch {
 // Add one entry per groupKey to publish a searchable project page at build time.
 // Tags describe the project; they are not a promise of search placement.
 export const PROJECT_SEARCH: Record<string, ProjectSearch> = {
+  'mss-dn': {
+    slug: 'musinsa-jeju-donam',
+    searchTag: [
+      '무신사', '제주도남', '무신사 제주', '무신사 도남',
+      '무신사 설계', '무신사 제주 설계', '무신사 제주 도남 설계',
+      '무신사 도남 설계', '무신사 건축', '무신사 도남 건축', '무신사 제주 도남 건축',
+      '무신사 제주 도남', '제주 무신사', '제주 도남 무신사',
+      '무신사 제주 도남점', '무신사 제주도남점', '무신사 도남점',
+      '무신사 제주 도남점 신축', '무신사 제주 도남점 신축 설계',
+      '무신사 제주 도남점 건축설계', '무신사 제주 신축 설계',
+      '제주 도남 무신사 설계', '제주 무신사 건축설계',
+      '무신사 매장 설계', '무신사 제주 도남점 매장',
+      '무신사 제주 도남점 사진', '무신사 제주 도남점 건축 사진',
+      '무신사 제주 도남점 2026', '디앤에이 무신사 제주 도남점',
+      '디앤에이건축사사무소 무신사', 'MUSINSA JEJU DONAM', 'Musinsa Jeju Donam architecture',
+    ],
+    searchTitle: '무신사 제주 도남점 신축 설계 | 디앤에이건축사사무소',
+    displayTitle: '무신사 제주 도남점',
+    searchExpl: '디앤에이건축사사무소가 신축 설계를 담당한 무신사 제주 도남점 프로젝트입니다.',
+    displayTags: ['무신사', '제주도남', '무신사제주도남점', '신축설계', '건축설계', '매장설계', '디앤에이건축사사무소'],
+    explImage: '무신사 제주 도남점 사진',
+  },
   'mc-sg': {
     slug: 'mcdonalds-sejong-dt',
     searchTag: [

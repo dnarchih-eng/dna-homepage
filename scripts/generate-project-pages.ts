@@ -19,6 +19,9 @@ const dist = path.resolve('dist');
 const urls = [origin + '/'];
 const links: string[] = [];
 const slugs = new Set<string>();
+const homeTemplate = await readFile(path.join(dist, 'index.html'), 'utf8');
+const appAssets = homeTemplate.match(/<script\b[^>]*\btype="module"[^>]*><\/script>|<link\b[^>]*\brel="(?:stylesheet|modulepreload)"[^>]*>/g)?.join('\n') ?? '';
+if (!appAssets.includes('type="module"')) throw new Error('Built application entry not found.');
 
 for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(info.slug) || slugs.has(info.slug)) {
@@ -58,19 +61,21 @@ for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
   <meta property="og:url" content="${escapeHtml(url)}">
   <meta property="og:image" content="${escapeHtml(origin + project.image)}">
   <meta property="og:image:alt" content="${escapeHtml(info.explImage)}">
-  <script type="application/ld+json">${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
+  <script type="application/ld+json" data-project-schema>${JSON.stringify(structuredData).replace(/</g, '\\u003c')}</script>
+  ${appAssets}
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#f7f7f4;color:#242822;font-family:Arial,'Malgun Gothic',sans-serif}
-    a{color:inherit}a:focus-visible{outline:2px solid #776649;outline-offset:6px}
-    header{padding:24px clamp(20px,5vw,80px);border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;gap:20px}
-    header a{text-decoration:none;font-size:14px}.brand{font-size:22px;font-weight:bold;letter-spacing:3px}
-    main{max-width:1280px;margin:auto;padding:64px 24px}h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);font-weight:400;margin:0 0 16px}
-    .meta{font-size:13px;letter-spacing:2px;color:#6b705f;margin-bottom:48px}.gallery{display:grid;gap:24px}
-    figure{margin:0;background:#eee}img{display:block;width:100%;height:auto}footer{padding:32px 24px;text-align:center;color:#666;font-size:12px}
-    @media(max-width:600px){main{padding:40px 16px}.gallery{gap:16px}header{padding:20px 16px}}
+    .project-fallback{background:#f7f7f4;color:#242822;font-family:Arial,'Malgun Gothic',sans-serif}
+    .project-fallback a{color:inherit}.project-fallback a:focus-visible{outline:2px solid #776649;outline-offset:6px}
+    .project-fallback header{padding:24px clamp(20px,5vw,80px);border-bottom:1px solid #ddd;display:flex;justify-content:space-between;align-items:center;gap:20px}
+    .project-fallback header a{text-decoration:none;font-size:14px}.project-fallback .brand{font-size:22px;font-weight:bold;letter-spacing:3px}
+    .project-fallback main{max-width:1280px;margin:auto;padding:64px 24px}.project-fallback h1{font-family:Georgia,serif;font-size:clamp(32px,5vw,56px);font-weight:400;margin:0 0 16px}
+    .project-fallback .meta{font-size:13px;letter-spacing:2px;color:#6b705f;margin-bottom:48px}.project-fallback .gallery{display:grid;gap:24px}
+    .project-fallback figure{margin:0;background:#eee}.project-fallback img{display:block;width:100%;height:auto}.project-fallback footer{padding:32px 24px;text-align:center;color:#666;font-size:12px}
+    @media(max-width:600px){.project-fallback main{padding:40px 16px}.project-fallback .gallery{gap:16px}.project-fallback header{padding:20px 16px}}
   </style>
 </head>
 <body>
+  <div id="root"><div class="project-fallback">
   <header><a class="brand" href="/" aria-label="디앤에이건축사사무소 홈">D&amp;A</a><a href="/#projects">프로젝트 목록</a></header>
   <main>
     <h1>${escapeHtml(project.title)}</h1>
@@ -80,6 +85,7 @@ for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
     </div>
   </main>
   <footer>© ${escapeHtml(project.year)} D&amp;A Architects &amp; Engineers.</footer>
+  </div></div>
 </body>
 </html>`;
   const dir = path.join(dist, 'projects', info.slug);
@@ -87,7 +93,7 @@ for (const [key, info] of Object.entries(PROJECT_SEARCH)) {
   await writeFile(path.join(dir, 'index.html'), html);
 }
 
-let home = await readFile(path.join(dist, 'index.html'), 'utf8');
+let home = homeTemplate;
 home = home.replace('<html lang="en">', '<html lang="ko">');
 home = home.replace('</head>', `  <link rel="canonical" href="${escapeHtml(origin + '/')}">\n</head>`);
 home = home.replace('<div id="root"></div>', `<div id="root"><nav aria-label="프로젝트">${links.join('\n')}</nav></div>`);

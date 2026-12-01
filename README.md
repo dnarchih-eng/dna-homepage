@@ -26,5 +26,5 @@ View your app in AI Studio: https://ai.studio/apps/1b3942e6-0e4b-4ac7-be61-d4fa2
 - Set the public production origin in `site.config.json` (`siteUrl`). `SITE_URL` can override it for a test build; do not use a preview URL for production.
 - `npm run build` generates static `/projects/<slug>/index.html` pages, `sitemap.xml`, and `robots.txt`. All project photos must exist or the build fails.
 - Use `npm run preview` after building to inspect the static project pages. The Vite development server does not generate these pages.
-- Project cards with search settings link to their static page. Other project cards retain the existing gallery modal.
+- Project cards open the existing gallery modal. Search-enabled projects also update the address without reloading; opening that address directly loads the homepage with the same modal. Static project HTML remains available before JavaScript runs and when JavaScript is disabled.
 - Search tags are included in CreativeWork structured data. They do not guarantee search visibility or ranking. No hidden keyword text or `meta keywords` tags are generated.

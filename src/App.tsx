@@ -1191,8 +1191,23 @@ const ImageLightbox = ({ project, imageIndex, onClose, onPrev, onNext }: ImageLi
 
 const ProjectsGrid = () => {
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(null);
+  const projectFromLocation = () => PROJECTS.find(
+    (project) => project.pageUrl?.replace(/\/$/, '') === window.location.pathname.replace(/\/$/, '')
+  )?.id ?? null;
+  const [selectedProjectId, setSelectedProjectId] = useState<number | null>(projectFromLocation);
   const [lightboxImageIndex, setLightboxImageIndex] = useState<number | null>(null);
+
+  useEffect(() => {
+    const syncLocation = () => {
+      setSelectedProjectId(projectFromLocation());
+      setLightboxImageIndex(null);
+    };
+    window.addEventListener('popstate', syncLocation);
+    if (projectFromLocation() !== null) {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
+    }
+    return () => window.removeEventListener('popstate', syncLocation);
+  }, []);
 
   useEffect(() => {
     const hasOpenOverlay = selectedProjectId !== null || lightboxImageIndex !== null;
@@ -1223,7 +1238,34 @@ const ProjectsGrid = () => {
     [selectedProjectId]
   );
 
+  useEffect(() => {
+    const search = Object.values(PROJECT_SEARCH).find(
+      (item) => selectedProject?.pageUrl === `/projects/${item.slug}/`
+    );
+    document.title = search?.searchTitle ?? '디앤에이건축사사무소';
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    const url = new URL(search && selectedProject?.pageUrl ? selectedProject.pageUrl : '/', window.location.origin).href;
+    if (canonical) canonical.href = url;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = search?.searchExpl ?? '';
+    for (const [property, content] of Object.entries({
+      'og:title': document.title,
+      'og:description': search?.searchExpl ?? '',
+      'og:url': url,
+      'og:image': selectedProject ? new URL(selectedProject.coverImage, window.location.origin).href : '',
+      'og:image:alt': search?.explImage ?? '',
+    })) {
+      const meta = document.querySelector<HTMLMetaElement>(`meta[property="${property}"]`);
+      if (meta) meta.content = content;
+    }
+    if (!search) document.querySelector('script[data-project-schema]')?.remove();
+  }, [selectedProject]);
+
   const closeProjectModal = () => {
+    if (selectedProject?.pageUrl) {
+      if (window.history.state?.projectModal) window.history.back();
+      else window.history.replaceState(null, '', '/#projects');
+    }
     setSelectedProjectId(null);
     setLightboxImageIndex(null);
   };
@@ -1281,8 +1323,11 @@ const ProjectsGrid = () => {
                 transition={{ duration: 0.45, delay: Math.min(idx * 0.025, 0.3) }}
                 viewport={{ once: true }}
                 onClick={(event) => {
-                  if (project.pageUrl) return;
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
                   event.preventDefault();
+                  if (project.pageUrl) {
+                    window.history.pushState({ projectModal: true }, '', project.pageUrl);
+                  }
                   setSelectedProjectId(project.id);
                 }}
                 className="group cursor-pointer text-left"
